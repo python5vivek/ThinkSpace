@@ -12,8 +12,17 @@ from .serielizer import postserializer,Commentserializer,Userserielizer
 class PostView(APIView):
     def get(self,request):
         data = Post.objects.all()
+        category = request.query_params.get("category")
+        if category:
+            data = data.filter(category=category)
         serielize = postserializer(data,many = True)
         return Response(serielize.data)
+    def post(self,request):
+        contant = request.data.get("contant")
+        user = request.user
+        category = request.data.get("category")
+        Post.objects.create(contant=contant,category = category,Creater = user)
+        return Response({"upload":"successful"},status=status.HTTP_201_CREATED)
 
 class registerUser(APIView):
     permission_classes = [AllowAny]
@@ -28,3 +37,26 @@ class registerUser(APIView):
             }, status=status.HTTP_201_CREATED)
         else:
             return Response(serielizer.errors,400)
+
+class CommentView(APIView):
+    def get(self,request,k):
+        posts = Post.objects.filter(id=k).first()
+        commentss = posts.usercomments.all() 
+        if not posts:
+            return Response({"message":"post not found"},status=status.HTTP_404_NOT_FOUND)
+        serializer =  Commentserializer(commentss,many = True)
+        return Response(serializer.data)
+    def post(self,request,k):
+        post = Post.objects.filter(id=k).first()
+        if not post:
+            return Response({"error": "Post not found"}, status=404)
+
+        comment_text = request.data.get("comment")
+        if not comment_text:
+            return Response({"error": "Comment is required"}, status=400)
+
+        post.usercomments.create(
+            commenter=request.user, 
+            comment=comment_text
+        )
+        return Response({"commented":"successful"},status=status.HTTP_201_CREATED)
