@@ -17,3 +17,15 @@ class comments(models.Model):
     comment_at = models.DateTimeField(auto_now_add=True)
     def __str__(self):
         return self.comment
+
+class Profile(models.Model):
+    user = models.ForeignKey(User,on_delete=models.CASCADE,name="profile")
+    bio = models.TextField(max_length=200)
+    def __str__(self):
+        return self.user.username
+
+class Save(models.Model):
+    user = models.ForeignKey(User,on_delete=models.CASCADE,related_name="saves")
+    post = models.ForeignKey(Post,on_delete=models.CASCADE)
+    def __str__(self):
+        return self.user.username +" Saved " + self.post.contant

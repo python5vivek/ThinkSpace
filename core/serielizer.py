@@ -1,5 +1,5 @@
 from rest_framework.serializers import ModelSerializer,CharField
-from .models import Post,comments
+from .models import Post,comments,Save,Profile
 from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password
 
@@ -22,3 +22,14 @@ class Userserielizer(ModelSerializer):
     
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+
+class ProfileSerielizer(ModelSerializer):
+    user = CharField(source="Profile.user.username")
+    class Meta:
+        model = Profile
+        fields = ["id","user","bio"]
+
+class SaveSerielizer(ModelSerializer):
+    class Meta:
+        model = Save
+        fields = ["id","post"]

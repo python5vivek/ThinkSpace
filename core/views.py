@@ -2,10 +2,10 @@ from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
-from .models import Post,comments
+from .models import Post,comments,Save,Profile
 from rest_framework import status
 from rest_framework.permissions import AllowAny
-from .serielizer import postserializer,Commentserializer,Userserielizer
+from .serielizer import postserializer,Commentserializer,Userserielizer,SaveSerielizer,ProfileSerielizer
 
 # Create your views here.
 
@@ -60,3 +60,17 @@ class CommentView(APIView):
             comment=comment_text
         )
         return Response({"commented":"successful"},status=status.HTTP_201_CREATED)
+
+class SaveView(APIView):
+    def get(self,request):
+        saved = Save.objects.filter(user = request.user)
+        serielized = SaveSerielizer(saved,many=True)
+        return Response(serielized.data)
+    def post(self,request):
+        postid = request.data.get("post")
+        save = Save.objects.get_or_create(user = request.user,post = postid)
+        return Response({"msg":"Done"})
+
+class Profile(APIView):
+    def get(self,request):
+        pass
