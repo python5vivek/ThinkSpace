@@ -19,7 +19,7 @@ class comments(models.Model):
         return self.comment
 
 class Profile(models.Model):
-    user = models.ForeignKey(User,on_delete=models.CASCADE,name="profile")
+    user = models.ForeignKey(User,on_delete=models.CASCADE,related_name="profile")
     bio = models.TextField(max_length=200)
     def __str__(self):
         return self.user.username

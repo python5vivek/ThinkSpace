@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
-from .models import Post,comments,Save,Profile
+from .models import Post,comments,Save,Profile,User
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from .serielizer import postserializer,Commentserializer,Userserielizer,SaveSerielizer,ProfileSerielizer
@@ -69,8 +69,13 @@ class SaveView(APIView):
     def post(self,request):
         postid = request.data.get("post")
         save = Save.objects.get_or_create(user = request.user,post = postid)
-        return Response({"msg":"Done"})
+        return Response({"msg":"Done"},status=status.HTTP_200_OK)
 
-class Profile(APIView):
-    def get(self,request):
-        pass
+class ProfileView(APIView):
+    def get(self,username,request):
+        users = User.objects.filter(username = username).first()
+        if users:
+            bio = users.profile.bio
+            return Response({"bio":bio,"username":users.username,"name":users.first_name},status=status.HTTP_200_OK)
+    def put(self,username,request):
+        return Response({"msg":"Coming Soon"},status=status.HTTP_404_NOT_FOUND)
